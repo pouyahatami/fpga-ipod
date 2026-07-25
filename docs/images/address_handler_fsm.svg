@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2454ff"/>
+    </marker>
+  </defs>
+
+  <style>
+    .node { fill: #f5f7ff; stroke: #2454ff; stroke-width: 2; }
+    .title { font-size: 15px; font-weight: 600; fill: #12234f; }
+    .body { font-size: 12px; fill: #3a4a75; font-family: "SFMono-Regular", Consolas, monospace; }
+    .edge { fill: none; stroke: #2454ff; stroke-width: 1.6; marker-end: url(#arrow); }
+    .label { font-size: 12px; fill: #12234f; }
+    .heading { font-size: 18px; font-weight: 700; fill: #12234f; }
+  </style>
+
+  <text x="24" y="32" class="heading">Address Handler FSM</text>
+
+  <!-- IDLE -->
+  <rect class="node" x="220" y="60" width="200" height="70" rx="12"/>
+  <text x="320" y="86" text-anchor="middle" class="title">IDLE</text>
+  <text x="320" y="106" text-anchor="middle" class="body">start = 0</text>
+
+  <!-- SEND_ADDR -->
+  <rect class="node" x="200" y="230" width="240" height="86" rx="12"/>
+  <text x="320" y="256" text-anchor="middle" class="title">SEND_ADDR</text>
+  <text x="320" y="276" text-anchor="middle" class="body">start = 1</text>
+  <text x="320" y="292" text-anchor="middle" class="body">clamp address at bounds</text>
+
+  <!-- WAIT -->
+  <rect class="node" x="220" y="410" width="200" height="70" rx="12"/>
+  <text x="320" y="436" text-anchor="middle" class="title">WAIT</text>
+  <text x="320" y="456" text-anchor="middle" class="body">start = 0</text>
+
+  <!-- INCREMENT -->
+  <rect class="node" x="150" y="580" width="340" height="110" rx="12"/>
+  <text x="320" y="606" text-anchor="middle" class="title">INCREMENT</text>
+  <text x="320" y="628" text-anchor="middle" class="body">apply keyboard command:</text>
+  <text x="320" y="646" text-anchor="middle" class="body">forward / backward / enable /</text>
+  <text x="320" y="662" text-anchor="middle" class="body">disable / reset</text>
+
+  <!-- IDLE -> SEND_ADDR -->
+  <path class="edge" d="M320,130 L320,230"/>
+  <text x="332" y="185" class="label">edge_trigger</text>
+
+  <!-- IDLE self loop -->
+  <path class="edge" d="M220,75 C120,75 120,120 218,118"/>
+  <text x="60" y="70" class="label">else</text>
+
+  <!-- SEND_ADDR -> WAIT -->
+  <path class="edge" d="M320,316 L320,410"/>
+
+  <!-- WAIT self loop -->
+  <path class="edge" d="M420,425 C520,425 520,465 422,463"/>
+  <text x="470" y="418" class="label">~finish</text>
+
+  <!-- WAIT -> INCREMENT -->
+  <path class="edge" d="M320,480 L320,580"/>
+  <text x="332" y="535" class="label">finish</text>
+
+  <!-- INCREMENT -> IDLE (loop back) -->
+  <path class="edge" d="M150,635 C40,635 40,95 218,95"/>
+  <text x="46" y="370" class="label" transform="rotate(-90 46 370)">next command processed, state &rarr; IDLE</text>
+</svg>

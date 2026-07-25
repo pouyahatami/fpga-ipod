@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1180" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2454ff"/>
+    </marker>
+  </defs>
+
+  <style>
+    .node { fill: #f5f7ff; stroke: #2454ff; stroke-width: 2; }
+    .title { font-size: 15px; font-weight: 600; fill: #12234f; }
+    .body { font-size: 12px; fill: #3a4a75; font-family: "SFMono-Regular", Consolas, monospace; }
+    .edge { fill: none; stroke: #2454ff; stroke-width: 1.6; marker-end: url(#arrow2); }
+    .label { font-size: 12px; fill: #12234f; }
+    .heading { font-size: 18px; font-weight: 700; fill: #12234f; }
+    .note { font-size: 12px; fill: #3a4a75; }
+  </style>
+
+  <text x="24" y="32" class="heading">Flash Reader FSM</text>
+  <text x="24" y="54" class="note">Streams two 16-bit audio samples per flash word, then re-fetches the next address.</text>
+
+  <!-- INIT -->
+  <rect class="node" x="280" y="80" width="200" height="70" rx="12"/>
+  <text x="380" y="106" text-anchor="middle" class="title">INIT</text>
+  <text x="380" y="126" text-anchor="middle" class="body">flash_mem_read = 0</text>
+
+  <!-- GET_ADDR -->
+  <rect class="node" x="260" y="230" width="240" height="80" rx="12"/>
+  <text x="380" y="256" text-anchor="middle" class="title">GET_ADDR</text>
+  <text x="380" y="276" text-anchor="middle" class="body">latch address from handler</text>
+
+  <!-- INITIATE_READ -->
+  <rect class="node" x="250" y="390" width="260" height="80" rx="12"/>
+  <text x="380" y="416" text-anchor="middle" class="title">INITIATE_READ</text>
+  <text x="380" y="436" text-anchor="middle" class="body">flash_mem_read = 1</text>
+
+  <!-- RESPONSE_READY -->
+  <rect class="node" x="230" y="550" width="300" height="96" rx="12"/>
+  <text x="380" y="576" text-anchor="middle" class="title">RESPONSE_READY</text>
+  <text x="380" y="596" text-anchor="middle" class="body">audio1 = readdata[15:0]</text>
+  <text x="380" y="612" text-anchor="middle" class="body">audio2 = readdata[31:16]</text>
+
+  <!-- SEND_AUDIO_1 -->
+  <rect class="node" x="260" y="730" width="240" height="70" rx="12"/>
+  <text x="380" y="756" text-anchor="middle" class="title">SEND_AUDIO_1</text>
+  <text x="380" y="776" text-anchor="middle" class="body">audio_output = audio1</text>
+
+  <!-- SEND_AUDIO_2 -->
+  <rect class="node" x="260" y="880" width="240" height="86" rx="12"/>
+  <text x="380" y="906" text-anchor="middle" class="title">SEND_AUDIO_2</text>
+  <text x="380" y="926" text-anchor="middle" class="body">audio_output = audio2</text>
+  <text x="380" y="942" text-anchor="middle" class="body">finish = 1</text>
+
+  <!-- INIT -> GET_ADDR -->
+  <path class="edge" d="M380,150 L380,230"/>
+  <text x="392" y="195" class="label">start</text>
+
+  <!-- INIT self loop -->
+  <path class="edge" d="M280,95 C180,95 180,140 278,138"/>
+  <text x="130" y="90" class="label">~start</text>
+
+  <!-- GET_ADDR -> INITIATE_READ -->
+  <path class="edge" d="M380,310 L380,390"/>
+
+  <!-- INITIATE_READ self loop -->
+  <path class="edge" d="M510,405 C620,405 620,455 512,453"/>
+  <text x="560" y="398" class="label">waitrequest</text>
+
+  <!-- INITIATE_READ -> RESPONSE_READY -->
+  <path class="edge" d="M380,470 L380,550"/>
+  <text x="392" y="515" class="label">~waitrequest</text>
+
+  <!-- RESPONSE_READY self loop -->
+  <path class="edge" d="M530,570 C640,570 640,625 532,623"/>
+  <text x="580" y="563" class="label">~readdatavalid</text>
+
+  <!-- RESPONSE_READY -> SEND_AUDIO_1 -->
+  <path class="edge" d="M380,646 L380,730"/>
+  <text x="392" y="695" class="label">readdatavalid</text>
+
+  <!-- SEND_AUDIO_1 -> SEND_AUDIO_2 -->
+  <path class="edge" d="M380,800 L380,880"/>
+
+  <!-- SEND_AUDIO_2 -> GET_ADDR (loop back) -->
+  <path class="edge" d="M260,920 C60,920 60,270 258,270"/>
+  <text x="30" y="600" class="label" transform="rotate(-90 30 600)">next address, continuous playback</text>
+</svg>
