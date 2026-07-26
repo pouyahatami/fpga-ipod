@@ -75,5 +75,5 @@
 
   <!-- INCREMENT -> IDLE (loop back) -->
   <path class="edge" d="M150,635 C40,635 40,95 218,95"/>
-  <text x="46" y="370" class="label" transform="rotate(-90 46 370)">next command processed, state &rarr; IDLE</text>
+  <text x="46" y="370" class="label" transform="rotate(-90 46 370)">next command processed, state → IDLE</text>
 </svg>
